@@ -1,0 +1,16 @@
+"""Provider contracts; concrete engines are optional integrations."""
+from __future__ import annotations
+from collections.abc import Callable
+from typing import Protocol
+from mika.audio.models import Transcript
+
+class SpeechRecognizer(Protocol):
+    def transcribe(self, audio: bytes, *, language: str) -> Transcript: ...
+
+class SpeechSynthesizer(Protocol):
+    def speak(self, text: str, *, on_started: Callable[[], None] | None = None) -> None: ...
+    def stop(self) -> None: ...
+
+class AudioCapture(Protocol):
+    def record(self, *, max_seconds: int) -> bytes: ...
+    def stop(self) -> None: ...
