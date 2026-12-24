@@ -5,6 +5,7 @@ import tkinter as tk
 from tkinter import messagebox, ttk
 from collections.abc import Callable
 from mika.brain.agent import AssistantAgent
+from mika.brain.provider import LLMError
 from mika.brain.models import ChatMessage
 from mika.core.state import AssistantState, StateMachine
 from mika.memory.conversations import ConversationStore
@@ -92,7 +93,7 @@ class MikaWindow:
         def work() -> None:
             try:
                 answer = self.agent.respond(prompt, history_snapshot)
-            except Exception as exc:
+            except LLMError as exc:
                 answer = ("I couldn't complete that request. Check that the local AI service is running. "
                           f"Details: {exc}")
                 failed = True
