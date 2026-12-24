@@ -53,7 +53,7 @@ class Settings:
 def _section(raw: dict[str, Any], name: str) -> dict[str, Any]:
     value = raw.get(name, {})
     if not isinstance(value, dict):
-        raise ValueError(f"Configuration section [{name}] must be a table.")
+        raise TypeError(f"Configuration section [{name}] must be a table.")
     return value
 
 
