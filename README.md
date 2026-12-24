@@ -17,7 +17,8 @@ MIKA is a modular, security-first AI desktop assistant for Windows, built from s
 - **Phase 4 — Memory:** user-scoped SQLite storage, memory categories, keyword retrieval, and deletion committed.
 - **Phase 5 — Voice foundation:** provider interfaces and interruptible voice controller committed; concrete audio adapters remain.
 - **Phase 6 — Desktop GUI:** Tkinter chat window, asynchronous model requests, status display, clear-chat control, and settings information committed.
-- **Remaining:** conversation-history persistence, concrete microphone/STT/TTS adapters, desktop/browser integrations, CI, and expanded documentation.
+- **Phase 7 — Automation foundation:** desktop interaction contracts, bounded pointer validation, permission-gated dispatch, and conservative browser URL policy committed.
+- **Remaining:** real Windows accessibility/screen/input adapters, browser adapter, confirmed messaging integration, voice providers, conversation persistence, CI, and end-to-end testing.
 
 ## Requirements
 - Windows 10 or 11
@@ -34,5 +35,5 @@ MIKA is a modular, security-first AI desktop assistant for Windows, built from s
 
 Do not commit `config.toml`, credentials, personal data, or local databases.
 
-## Current GUI scope
-The desktop interface uses Python's built-in Tkinter. Model requests run on a background thread so the window remains responsive. The GUI currently supports text chat, in-session conversation context, a clear-chat control, and a settings information dialog. Voice UI is shown as unavailable until real audio adapters are integrated.
+## Automation safety
+Desktop actions are represented by registered tools and dispatched through the central permission manager. The allowlist starts empty. Actions requiring confirmation remain blocked until the user explicitly confirms them. Pointer coordinates are checked against screen bounds. Browser policy permits only explicitly allowlisted HTTP(S) hosts and rejects embedded credentials and local destinations. Browser and messaging interfaces are contracts only; no live WhatsApp sending or autonomous web submission is implemented.
