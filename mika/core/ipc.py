@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from queue import Empty, Queue
+from datetime import UTC, datetime
+from queue import Queue
 from typing import Any
 from uuid import uuid4
 
@@ -16,7 +16,7 @@ class Message:
     topic: str
     payload: dict[str, Any] = field(default_factory=dict)
     message_id: str = field(default_factory=lambda: str(uuid4()))
-    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
 class MessageBus:
@@ -33,10 +33,7 @@ class MessageBus:
 
     def receive(self, timeout: float | None = None) -> Message:
         """Receive the next message, raising queue.Empty on timeout."""
-        try:
-            return self._queue.get(timeout=timeout)
-        except Empty:
-            raise
+        return self._queue.get(timeout=timeout)
 
     def pending_count(self) -> int:
         """Return the approximate number of queued messages."""
