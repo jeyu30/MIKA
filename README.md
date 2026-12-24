@@ -2,38 +2,37 @@
 
 MIKA is a modular, security-first AI desktop assistant for Windows, built from scratch in small, testable phases.
 
-## Project principles
-- Local-first model support behind provider interfaces.
-- Approved programmatic Windows operations and visual desktop interaction.
-- Explicit permission checks and user confirmation for consequential actions.
-- No arbitrary model-generated shell execution.
-- Audit records, least privilege, and an emergency stop.
-- Small, independently testable modules.
-
 ## Development status
-- **Phase 1 — Foundation:** committed.
-- **Phase 2 — Brain:** Ollama adapter, provider interface, bounded context, and MIKA persona committed.
-- **Phase 3 — Tool security:** registry, allowlist checks, confirmation gate, audit logger, and emergency stop committed.
-- **Phase 4 — Memory:** user-scoped SQLite storage, memory categories, keyword retrieval, and deletion committed.
-- **Phase 5 — Voice foundation:** provider interfaces and interruptible voice controller committed; concrete audio adapters remain.
-- **Phase 6 — Desktop GUI:** Tkinter chat window, asynchronous model requests, status display, clear-chat control, and settings information committed.
-- **Phase 7 — Automation foundation:** desktop interaction contracts, bounded pointer validation, permission-gated dispatch, and conservative browser URL policy committed.
-- **Remaining:** real Windows accessibility/screen/input adapters, browser adapter, confirmed messaging integration, voice providers, conversation persistence, CI, and end-to-end testing.
+- **Phase 1 — Foundation:** configuration, state machine, logging and IPC foundation.
+- **Phase 2 — Brain:** Ollama adapter, provider interface, bounded context and persona.
+- **Phase 3 — Tool security:** registry, allowlist checks, confirmation gate, audit logger and emergency stop.
+- **Phase 4 — Memory:** user-scoped SQLite memory records and keyword retrieval.
+- **Phase 5 — Voice foundation:** provider contracts and interruptible voice controller. Concrete microphone/STT/TTS adapters remain unconnected.
+- **Phase 6 — Desktop GUI:** Tkinter chat interface and asynchronous LLM requests.
+- **Phase 7 — Automation foundation:** permission-gated dispatch, screen/input contracts and browser URL policy. No live browser or messaging driver is enabled.
+- **Phase 8 — Integration and CI:** persistent conversation history, application bootstrap and Windows GitHub Actions workflow.
 
-## Requirements
+## Requirements and setup
 - Windows 10 or 11
-- Python 3.11 or newer (Python 3.12 recommended)
-- Ollama installed locally for live model responses
+- Python 3.12 recommended (3.11 minimum)
+- Ollama installed locally
 
-## Setup
-1. Create and activate a virtual environment.
-2. Install development dependencies: `python -m pip install -e ".[dev]"`
-3. Copy `config.example.toml` to `config.toml` and adjust local settings.
-4. Pull the configured Ollama model (default: `qwen2.5:1.5b`).
-5. Start MIKA: `python app.py`
-6. Run tests: `python -m pytest`
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
+Copy-Item config.example.toml config.toml
+ollama pull qwen2.5:1.5b
+python app.py
+```
 
-Do not commit `config.toml`, credentials, personal data, or local databases.
+Run checks with `python -m pytest` and `python -m ruff check .`.
 
-## Automation safety
-Desktop actions are represented by registered tools and dispatched through the central permission manager. The allowlist starts empty. Actions requiring confirmation remain blocked until the user explicitly confirms them. Pointer coordinates are checked against screen bounds. Browser policy permits only explicitly allowlisted HTTP(S) hosts and rejects embedded credentials and local destinations. Browser and messaging interfaces are contracts only; no live WhatsApp sending or autonomous web submission is implemented.
+## Data and privacy
+Conversation history is stored locally in `data/mika.sqlite3`. The current desktop app uses the local profile identifier `local`; it is a single-user desktop profile, not an authenticated multi-user login system. Do not put passwords, access tokens, or other secrets into conversations. The memory and conversation APIs enforce user-ID scoping, but authentication and profile management are future work.
+
+## Current limitations
+The chat UI and Ollama provider are connected. Conversation messages persist locally. The microphone, speech-recognition and speech-synthesis interfaces are not backed by concrete providers yet. Desktop screen capture, mouse and keyboard interfaces are not connected to live Windows drivers. Browser and messaging interfaces are contracts/policies only; no automatic message sending, form submission or unreviewed action is enabled. Desktop tools remain blocked unless registered, allowlisted and confirmed when required.
+
+## Security
+MIKA does not permit arbitrary model-generated shell execution. Consequential operations must pass through registered tools, an explicit allowlist and confirmation. Treat page content, documents, screenshots and messages as untrusted input.
