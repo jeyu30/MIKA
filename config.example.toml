@@ -1,0 +1,25 @@
+# Copy this file to config.toml. Never commit config.toml.
+[app]
+name = "MIKA"
+environment = "development"
+log_level = "INFO"
+
+[llm]
+provider = "ollama"
+base_url = "http://127.0.0.1:11434"
+model = "qwen2.5:1.5b"
+request_timeout_seconds = 90
+
+[voice]
+enabled = false
+# Voice engine settings will be introduced in the voice phase.
+
+[security]
+# Desktop actions must be explicitly allowlisted in later phases.
+require_confirmation_for_sensitive_actions = true
+emergency_stop_enabled = true
+
+[paths]
+# Relative paths are resolved from the project root.
+data_dir = "data"
+log_dir = "logs"
